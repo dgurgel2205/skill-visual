@@ -1,0 +1,307 @@
+/* skill-visual-net — base.css (canvas 1920x1080, Microsoft.com / Fluent 2 design system) */
+
+@font-face {
+  font-family: 'Segoe UI';
+  src: url('fonts/segoeuil.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Segoe UI';
+  src: url('fonts/segoeui.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Segoe UI';
+  src: url('fonts/seguisb.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Segoe UI';
+  src: url('fonts/segoeuib.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Segoe UI Variable';
+  src: url('fonts/SegUIVar.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Consolas';
+  src: url('fonts/consola.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Consolas';
+  src: url('fonts/consolab.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+/* Fluent 2 Light Theme (default — www.microsoft.com editorial look) */
+:root {
+  --brand: #0067B8;          /* Microsoft.com primary blue */
+  --brand-hover: #005DA6;
+  --brand-light: #0078D4;    /* Fluent 2 brand blue */
+  --brand-tint: #EBF3FC;     /* Soft brand surface tint */
+  --brand-border: #B4D6FA;
+  --dotnet: #512BD4;         /* .NET purple accent */
+  --dotnet-tint: #F3F0FC;
+
+  --bg: #FFFFFF;             /* Primary slide canvas */
+  --bg-subtle: #F2F2F2;      /* Microsoft.com section grey */
+  --surface: #FFFFFF;        /* Card surface */
+  --surface-alt: #F5F5F5;    /* Secondary surface */
+  --surface-tint: #EBF3FC;   /* Highlighted / featured card */
+  --border: #E6E6E6;
+  --border-strong: #D1D1D1;
+
+  --text: #000000;
+  --text-body: #262626;
+  --text-muted: #616161;
+  --text-subtle: #767676;
+
+  /* Semantic / Windows Terminal (Campbell) */
+  --ok: #107C10;
+  --ok-bg: #DFF6DD;
+  --ok-border: #9FD89F;
+  --warn: #8A5100;
+  --warn-bg: #FFF4CE;
+  --term-bg: #0C0C0C;
+  --term-bar: #1F1F1F;
+  --term-prompt: #61D6D6;
+  --term-ok: #16C60C;
+  --term-accent: #3B78FF;
+  --term-muted: #CCCCCC;
+
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, .06), 0 8px 20px rgba(0, 0, 0, .05);
+  --shadow-elevated: 0 12px 36px rgba(0, 0, 0, .12), 0 2px 8px rgba(0, 0, 0, .06);
+  --shadow-featured: 0 8px 28px rgba(0, 103, 184, .14);
+}
+
+/* Fluent 2 Dark Theme (theme="dark" — developer / .NET / Azure slides) */
+[data-theme="dark"] {
+  --brand: #4DA6FF;          /* Fluent 2 Dark accessible blue */
+  --brand-hover: #6CB8FF;
+  --brand-light: #2899F5;
+  --brand-tint: #172536;
+  --brand-border: #2B4C73;
+  --dotnet: #9B7DF2;
+  --dotnet-tint: #251C42;
+
+  --bg: #1F1F1F;
+  --bg-subtle: #141414;
+  --surface: #292929;
+  --surface-alt: #242424;
+  --surface-tint: #172536;
+  --border: #3D3D3D;
+  --border-strong: #525252;
+
+  --text: #FFFFFF;
+  --text-body: #D6D6D6;
+  --text-muted: #ADADAD;
+  --text-subtle: #8A8A8A;
+
+  --ok: #6BB700;
+  --ok-bg: #1E3316;
+  --ok-border: #3B662A;
+  --warn: #FCE100;
+  --warn-bg: #3B3212;
+
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .28);
+  --shadow-elevated: 0 20px 56px rgba(0, 0, 0, .55);
+  --shadow-featured: 0 12px 34px rgba(40, 153, 245, .18);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 1920px; height: 1080px; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  position: relative; -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle Fluent 2 ambient mesh / Mica-inspired backdrop */
+.bg-fluent {
+  position: absolute; inset: 0; width: 1920px; height: 1080px;
+  pointer-events: none; z-index: 0;
+}
+
+/* Header: Microsoft 4-square logo left, topic tag right */
+.chrome-header {
+  position: relative; z-index: 5; height: 76px; padding: 0 96px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.chrome-logo  { height: 32px; width: auto; display: block; }
+.chrome-topic {
+  font-size: 14px; font-weight: 600; color: var(--text-muted);
+  letter-spacing: .10em; text-transform: uppercase;
+}
+
+.main-stage {
+  position: relative; z-index: 5;
+  padding: 56px 96px 52px;
+  height: calc(1080px - 76px - 4px);
+  display: flex; flex-direction: column;
+}
+
+/* Typography (Microsoft.com type ramp) */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 14px; font-weight: 600; color: var(--brand);
+  letter-spacing: .08em; text-transform: uppercase; margin-bottom: 18px;
+}
+.eyebrow::before {
+  content: ""; width: 10px; height: 10px; border-radius: 2px;
+  background: var(--brand); display: inline-block;
+}
+h1.display { font-size: 72px; font-weight: 600; line-height: 1.08; letter-spacing: -.025em; }
+h2.title   { font-size: 52px; font-weight: 600; line-height: 1.14; letter-spacing: -.02em; }
+.accent        { color: var(--brand); }
+.accent-dotnet { color: var(--dotnet); }
+.subtitle {
+  font-size: 24px; font-weight: 400; line-height: 1.45;
+  color: var(--text-muted); margin-top: 18px; max-width: 1180px;
+}
+.mono { font-family: 'Cascadia Code', 'Consolas', monospace; }
+
+/* Fluent 2 Pills / Badges & Microsoft.com CTA */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 16px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; letter-spacing: .02em;
+}
+.pill-brand  { background: var(--brand); color: #fff; }
+.pill-tint   { background: var(--brand-tint); color: var(--brand); border: 1px solid var(--brand-border); }
+.pill-subtle { background: var(--surface-alt); color: var(--text-body); border: 1px solid var(--border); }
+.pill-dotnet { background: var(--dotnet-tint); color: var(--dotnet); border: 1px solid var(--dotnet); }
+.pill-green  { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+/* Compatibility aliases for ported Ubuntu slides */
+.pill-orange { background: var(--brand); color: #fff; }
+.pill-warm   { background: var(--brand-tint); color: var(--brand); border: 1px solid var(--brand-border); }
+.pill-dark   { background: var(--surface-alt); color: var(--text-body); border: 1px solid var(--border); }
+
+.btn-ms {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--brand); color: #fff;
+  padding: 12px 24px; border-radius: 2px;
+  font-size: 18px; font-weight: 600; text-decoration: none;
+}
+.cta-link {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 22px; font-weight: 600; color: var(--brand); margin-top: 32px;
+}
+.cta-link .arrow { font-weight: 700; }
+
+/* Progress bar at the very bottom */
+.progress-track { position: absolute; left: 0; bottom: 0; width: 1920px; height: 4px; background: var(--border); z-index: 20; }
+.progress-fill  { height: 100%; background: var(--brand); }
+
+/* Fluent 2 Cards: subtle 8px radius, hairline border, clean elevation */
+.card-fluent, .card-sharp {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--brand);
+  border-radius: 8px;
+  padding: 32px;
+  box-shadow: var(--shadow-card);
+}
+.muted-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 28px;
+}
+.highlight-box {
+  background: var(--surface-tint);
+  border: 1px solid var(--brand-border);
+  border-top: 3px solid var(--brand);
+  border-radius: 8px;
+  padding: 32px;
+}
+.featured {
+  background: var(--surface-tint);
+  border: 1px solid var(--brand);
+  border-top: 4px solid var(--brand);
+  border-radius: 8px;
+  padding: 32px;
+  box-shadow: var(--shadow-featured);
+}
+
+/* Stats */
+.stat-val { font-size: 54px; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+.stat-lbl { font-size: 13px; font-weight: 600; letter-spacing: .10em; text-transform: uppercase; color: var(--text-muted); }
+
+/* Fluent Table */
+.ms-table, .u-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.ms-table th, .u-table th {
+  text-align: left; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text-muted); background: var(--surface-alt);
+  padding: 18px 22px; border-bottom: 1px solid var(--border);
+}
+.ms-table td, .u-table td {
+  font-size: 19px; font-weight: 400; color: var(--text-body);
+  padding: 20px 22px; border-bottom: 1px solid var(--border);
+}
+.ms-table tr:last-child td, .u-table tr:last-child td { border-bottom: none; }
+.ms-table th.rec-col, .u-table th.rec-col {
+  background: var(--brand-tint); color: var(--brand);
+  border-top: 3px solid var(--brand); border-bottom: 1px solid var(--brand-border);
+}
+.ms-table td.rec-col, .u-table td.rec-col {
+  background: var(--brand-tint); border-bottom: 1px solid var(--brand-border);
+}
+
+/* Windows Terminal window (Campbell palette) */
+.win-term, .ubuntu-term {
+  border-radius: 8px; overflow: hidden;
+  border: 1px solid #333;
+  box-shadow: var(--shadow-elevated);
+  display: flex; flex-direction: column;
+}
+.term-bar {
+  height: 44px; background: var(--term-bar); padding: 0 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 14px; font-weight: 600; color: #E0E0E0;
+  border-bottom: 1px solid #2D2D2D;
+}
+.term-tab {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--term-bg); padding: 6px 16px; border-radius: 6px 6px 0 0;
+  font-size: 13px; color: #FFFFFF;
+}
+.term-dots { display: flex; gap: 8px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: #555; }
+.dot.close { background: #E81123; }
+.term-body {
+  background: var(--term-bg); color: #F2F2F2;
+  padding: 28px 32px;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 20px; line-height: 1.65; flex: 1;
+}
+.t-prompt  { color: var(--term-prompt); font-weight: 700; margin-right: 10px; }
+.t-comment { color: #8A8A8A; }
+.t-muted   { color: var(--term-muted); }
+.t-ok      { color: var(--term-ok); }
+.t-accent  { color: var(--term-accent); }
+.cmd-strip {
+  background: var(--term-bg); color: #F2F2F2;
+  border: 1px solid #333; border-radius: 6px;
+  padding: 18px 24px; font-size: 20px;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+}
+
+/* Progress / metric bars */
+.vram-bar-bg   { width: 100%; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.vram-bar-fill { height: 100%; border-radius: 999px; background: var(--brand); }
+
+/* Animation steps used for sequential reveal frames */
+.dim { opacity: .10; } .hidden-step { opacity: 0; }
