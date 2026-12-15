@@ -1,0 +1,15 @@
+{
+  "voice": "pt-BR-AntonioNeural",
+  "rate": "+10%",
+  "pitch": "+0Hz",
+  "scenes": {
+    "s0": "<Afirmação forte sobre o resultado>. <Reforço curto>! <Com detalhe 1, detalhe 2, detalhe 3>. Eu pedi pra ela <tarefa> e ela fez tudo sozinha, enquanto eu só assistia. Isso é o <Produto>. Neste vídeo eu te mostro o que é, como instalar e como funciona de verdade. Fica até o final, porque tem uma parte em que <momento de tensão>, e olha o que ele faz.",
+    "s1": "<Data por extenso>. A conta oficial do <Produto> solta um post curtinho: <frase do anúncio>. <O que ele faz, nas palavras do anúncio>. E o post explodiu: mais de <número por extenso> visualizações, mais de <número> curtidas e <número> reposts. <Repercussão>. E repara: <detalhe que surpreende>.",
+    "s2": "Mas o que é o <Produto>, na prática? São duas peças: <peça 1> e <peça 2>. <Capacidades, em lista>. Funciona no <plataforma> e também no <outras>. E aqui vem o pulo do gato: <diferencial>. E quando <limite>? <Como resolve>.",
+    "s3": "Bora instalar. Passo um: <caminho principal>. Assim que instala, <o que acontece>. Se você prefere o terminal, são <N> caminhos: <lista>. No Windows, é esse comando aqui: <comando lido por partes>. Ele baixa a versão <versão por extenso> e instala o <produto>. Olha que legal: <o que a saída mostra>. <Ressalva honesta>. O resto, zero trabalho.",
+    "s4": "Voltou pra <tela>: Connected! Nas configurações dá pra <opção 1>, <opção 2> e até <opção 3>. No <ferramenta>, eu digito <comando>: <prova>. Tudo pronto. Agora a parte que importa.",
+    "s5": "Prompt na tela: <pedido>. Agora presta atenção! O agente chama {<tool_1>|<tool um falado>}, que <função>. Depois, {<tool_2>|<tool dois falado>}: <função>. <O que acontece na tela>. <Resultado>. E repara: <detalhe que prova>. Eu não encostei no mouse. Mas calma, que fica melhor. Agora eu <tarefa mais difícil>. Esse dá mais trabalho: o agente <tentativas>, toma um erro, vermelho na tela, ajusta o código e tenta de novo. Sem eu falar nada! E no final, ele <resultado>, certinho. Tudo isso sem <o que não foi preciso>.",
+    "s6": "E se <situação 1>? É aí que entra o <recurso 1>. <Como funciona>. Quer <situação 2>? Use a <recurso 2>: <como funciona>. E dá pra <recurso 3>: <como>.",
+    "s7": "Resumindo: o <Produto> é <definição completa em uma frase>. Instala em poucos minutos e <abrangência>. O link da documentação está na descrição. Testa aí e me conta nos comentários <pergunta>. Se curtiu, deixa o like e se inscreve no canal. Valeu, e até o próximo!"
+  }
+}

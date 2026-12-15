@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Board</title>
+<!--
+  MOTION BOARD (template). Cartões de quadro inteiro do vídeo: título, capítulos, lower thirds,
+  callouts, grade de destaques, linhas de comando, fluxo em 3 passos, cartão de números, outro e thumbnail.
+  - Edite SOMENTE o objeto VIDEO no <script> do fim. O CSS é a identidade: não mude tokens nem medidas.
+  - Abra no navegador para revisar (tudo em 50%). Renderize cada peça em PNG com scripts/render_png.py:
+      python render_png.py <saida> motion-board.html title chapter-01 ... thumb:1280x720
+    Para QHD (2560x1440): RENDER_SCALE=1.3333
+  - Fontes: copie assets/fonts/ para uma pasta "fonts" ao lado da pasta deste HTML (caminho ../fonts/).
+-->
+<style>
+/* ============ Fontes (OpenTUI Mono + Inter) ============ */
+@font-face{font-family:"OpenTUI Mono";font-weight:400;src:url("../fonts/opentui-mono-regular-rest-BzGc-QPt.woff2") format("woff2")}
+@font-face{font-family:"OpenTUI Mono";font-weight:400;src:url("../fonts/opentui-mono-regular-latin-BQZPBadR.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"OpenTUI Mono";font-weight:700;src:url("../fonts/opentui-mono-bold-rest-yWYPJJC4.woff2") format("woff2")}
+@font-face{font-family:"OpenTUI Mono";font-weight:700;src:url("../fonts/opentui-mono-bold-latin-uGq7gFIG.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-weight:100 900;src:url("../fonts/inter-latin-BsVPJDxa.woff2") format("woff2")}
+
+/* ============ Tokens (modo escuro, terminal) ============ */
+:root{
+  --bg:#0c0c0c; --panel:#141414; --panel-2:#1a1a1a;
+  --ink:#f2f2f2; --muted:#8f8f8f; --dim:#6e6e73;
+  --rule:#2e2e2e; --grid:#1a1a1a;
+  --blue:#5c9cf5; --green:#30d158; --red:#ff3b30; --amber:#f5a623;
+  --mono:"OpenTUI Mono",ui-monospace,Consolas,monospace;
+  --sans:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#222;color:var(--ink);font-family:var(--mono);padding:24px}
+body:not(.render){background-image:linear-gradient(45deg,#2a2a2a 25%,transparent 25%,transparent 75%,#2a2a2a 75%),linear-gradient(45deg,#2a2a2a 25%,#202020 25%,#202020 75%,#2a2a2a 75%);background-size:32px 32px;background-position:0 0,16px 16px}
+body.render{background:transparent;padding:0}
+h2.label{font:400 14px var(--mono);color:#aaa;margin:36px 0 10px}
+h2.label b{color:#fff}
+.el{position:relative;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0}
+.el.thumb{width:1280px;height:720px}
+.opaque{background:var(--bg)}
+body:not(.render) .wrap{width:960px;height:540px;margin-bottom:8px;position:relative}
+body:not(.render) .wrap.thumbwrap{width:640px;height:360px}
+body:not(.render) .wrap .el{transform:scale(.5)}
+body.render .wrap{display:none}
+body.render .wrap.on{display:block}
+
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:120px 120px;background-position:60px 60px}
+.logo{display:inline-block;vertical-align:middle}
+.logo path.f{fill:var(--ink)} .logo path.i{fill:var(--muted)}
+.crumb{font-size:26px;color:var(--muted);letter-spacing:.02em}
+.crumb b{color:var(--ink);font-weight:400}
+.crumb i{font-style:normal;color:var(--amber);padding:0 10px}
+.cursor{display:inline-block;width:.55em;height:.95em;background:var(--ink);vertical-align:-.1em;margin-left:.12em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{display:inline-block;background:var(--ink);color:var(--bg);font-size:22px;padding:14px 26px;border-radius:0}
+.btn.ghost{background:var(--panel-2);color:var(--ink)}
+.tag{display:inline-block;border:1px solid var(--rule);color:var(--ink);padding:8px 16px;font-size:24px;background:var(--panel)}
+.tag em{font-style:normal;color:var(--muted)}
+
+/* ---------- TITLE ---------- */
+#title .logo{position:absolute;left:120px;top:96px}
+#title .crumb{position:absolute;left:210px;top:98px}
+#title h1{position:absolute;left:120px;top:230px;font-weight:400;font-size:176px;line-height:1;letter-spacing:-.04em}
+#title h1 span{color:var(--muted)}
+#title p{position:absolute;left:126px;top:640px;font-size:40px;color:var(--muted);width:1300px;line-height:1.35}
+#title .tags{position:absolute;left:120px;top:840px;display:flex;gap:16px}
+#title .url{position:absolute;right:120px;bottom:90px;font-size:26px;color:var(--muted)}
+#title .corner{position:absolute;right:120px;top:96px;font-size:26px;color:var(--muted)}
+
+/* ---------- CHAPTERS ---------- */
+.chap .num{position:absolute;left:120px;top:300px;font-size:260px;line-height:1;letter-spacing:-.06em;color:var(--ink)}
+.chap .num s{text-decoration:none;color:var(--dim)}
+.chap h2{position:absolute;left:126px;top:620px;font-weight:400;font-size:84px;letter-spacing:-.03em;width:1500px;line-height:1.1}
+.chap p{position:absolute;left:130px;top:830px;font-size:32px;color:var(--muted)}
+.chap .nav{position:absolute;left:120px;top:96px;font-size:26px;color:var(--dim);display:flex;gap:34px}
+.chap .nav span.on{color:var(--ink)}
+.chap .bar{position:absolute;left:120px;right:120px;bottom:90px;height:2px;background:var(--rule)}
+.chap .bar i{position:absolute;left:0;top:0;height:2px;background:var(--ink)}
+.chap .logo{position:absolute;right:120px;top:90px}
+
+/* ---------- LOWER THIRD ---------- */
+.lt{position:absolute;left:96px;bottom:96px;background:var(--bg);border:1px solid var(--rule);border-left:6px solid var(--ink);padding:22px 36px 24px 30px;min-width:640px}
+.lt small{display:block;font-size:22px;color:var(--muted);margin-bottom:8px}
+.lt strong{display:block;font-weight:400;font-size:44px;letter-spacing:-.02em}
+.lt .sub{font-size:24px;color:var(--muted);margin-top:8px}
+
+/* ---------- CALLOUTS ---------- */
+#callouts .c{position:absolute;display:flex;align-items:center;font-size:34px}
+#callouts .c span{background:var(--bg);border:1px solid var(--rule);padding:14px 24px}
+#callouts .c b{font-weight:400;background:var(--ink);color:var(--bg);padding:14px 20px}
+
+/* ---------- HEAD (features / commands / flow) ---------- */
+.head{position:absolute;left:120px;top:96px}
+.head h2{font-weight:400;font-size:84px;letter-spacing:-.03em}
+.head p{font-size:30px;color:var(--muted);margin-top:14px;width:1300px;line-height:1.4}
+
+/* ---------- FEATURES (grade 4x2, destacável por caixa azul no build) ---------- */
+#features .g{position:absolute;left:120px;right:120px;top:360px;display:grid;grid-template-columns:repeat(4,1fr);gap:70px 48px}
+#features .g div{border-top:1px solid var(--rule);padding-top:22px}
+#features .g h3{font-weight:400;font-size:32px;margin-bottom:14px}
+#features .g h3 i{font-style:normal;color:var(--dim);margin-right:12px}
+#features .g p{font-size:24px;line-height:1.45;color:var(--muted)}
+
+/* ---------- COMMANDS (linhas tipo instalação) ---------- */
+#commands .rows{position:absolute;left:120px;right:120px;top:430px;display:flex;flex-direction:column}
+#commands .r{display:flex;align-items:center;gap:36px;border-top:1px solid var(--rule);padding:34px 0;font-size:34px}
+#commands .r:last-child{border-bottom:1px solid var(--rule)}
+#commands .r em{font-style:normal;color:var(--muted);width:150px}
+#commands .r code{flex:1;font-family:var(--mono);color:var(--ink)}
+#commands .r code u{text-decoration:none;color:var(--blue)}
+#commands .r .btn{font-size:22px;padding:10px 20px;background:var(--panel-2);color:var(--ink)}
+
+/* ---------- FLOW (3 janelas + setas, ex.: handoff) ---------- */
+.hbox{position:absolute;top:340px;width:460px;height:520px;background:var(--panel);border:1px solid var(--rule)}
+.hbox .t{border-bottom:1px solid var(--rule);padding:16px 22px;font-size:22px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.hbox .t i{width:10px;height:10px;border-radius:50%;background:var(--rule)}
+.hbox .b{padding:26px;font-size:24px;line-height:1.7}
+.hbox .b .ok{color:var(--green)} .hbox .b .bl{color:var(--blue)} .hbox .b .mu{color:var(--muted)}
+.harrow{position:absolute;top:600px;width:106px;height:2px;background:var(--ink)}
+.harrow:after{content:"";position:absolute;right:-2px;top:-9px;border-left:18px solid var(--ink);border-top:10px solid transparent;border-bottom:10px solid transparent}
+.harrow.back{background:var(--blue)} .harrow.back:after{border-left-color:var(--blue)}
+.hbox .card{margin:26px;border:1px solid var(--rule);background:var(--bg);padding:26px}
+.hbox .card h4{font-weight:400;font-size:28px;margin-bottom:10px}
+.hbox .card p{font-size:21px;color:var(--muted);line-height:1.5;margin-bottom:22px}
+.hbox .card .btn{font-size:22px}
+.hlabel{position:absolute;top:884px;font-size:26px;color:var(--muted);width:460px}
+.hlabel b{color:var(--ink);font-weight:400}
+
+/* ---------- STATS (print + 3 números) ---------- */
+#stats .shot{position:absolute;left:120px;top:120px;width:1000px;border:1px solid var(--rule)}
+#stats .shot img{display:block;width:100%}
+#stats .side{position:absolute;left:1300px;top:120px;width:500px}
+#stats .side .k{border-top:1px solid var(--rule);padding:26px 0}
+#stats .side .k b{display:block;font-weight:400;font-size:84px;letter-spacing:-.04em}
+#stats .side .k span{font-size:24px;color:var(--muted)}
+#stats .src{position:absolute;left:120px;bottom:64px;font-size:24px;color:var(--muted)}
+
+/* ---------- OUTRO ---------- */
+#outro .logo{position:absolute;left:120px;top:96px}
+#outro h2{position:absolute;left:120px;top:250px;font-weight:400;font-size:168px;letter-spacing:-.05em;line-height:1.02}
+#outro h2 span{color:var(--muted)}
+#outro .cta{position:absolute;left:120px;top:700px;display:flex;gap:28px;align-items:stretch}
+#outro .sub{display:flex;align-items:center;gap:20px;background:#ff0000;color:#fff;font-size:40px;padding:26px 52px}
+#outro .sub svg{width:44px;height:44px;fill:#fff}
+#outro .like{display:flex;align-items:center;gap:20px;background:var(--panel-2);border:1px solid var(--rule);color:var(--ink);font-size:40px;padding:26px 44px}
+#outro .like svg{width:48px;height:48px;fill:var(--ink)}
+#outro .url{position:absolute;left:120px;bottom:90px;font-size:30px;color:var(--muted)}
+
+/* ---------- THUMB 1280x720 ---------- */
+#thumb{background:var(--bg)}
+#thumb .shot{position:absolute;right:-140px;top:330px;width:700px;border:1px solid var(--rule);opacity:.85}
+#thumb .logo{position:absolute;left:64px;top:56px}
+#thumb h1{position:absolute;left:60px;top:150px;font-weight:700;font-size:148px;letter-spacing:-.05em;line-height:.95}
+#thumb h2{position:absolute;left:64px;top:458px;font-weight:400;font-size:56px;line-height:1.2;letter-spacing:-.02em;width:620px}
+#thumb h2 b{font-weight:700;background:var(--ink);color:var(--bg);padding:0 10px}
+#thumb .new{position:absolute;right:64px;top:56px;background:var(--blue);color:#06101f;font-weight:700;font-size:34px;padding:12px 24px}
+#thumb .plus{position:absolute;left:64px;bottom:44px;font-size:34px;color:var(--muted)}
+</style>
+</head>
+<body>
+<h2 class="label" id="boardlabel"></h2>
+<div id="root"></div>
+
+<script>
+/* =====================================================================
+   VIDEO: o único bloco a editar por vídeo.
+   Regras de texto: frases curtas, sem ponto final em títulos; marcadores [n] com 2 dígitos nos capítulos.
+   ===================================================================== */
+const VIDEO = {
+  name: "Nome do vídeo",
+  title: { crumb: ["Product", "Ferramenta"], corner: "novidade - 01 jan 2027",
+           line1: "Ferramenta", line2: "+ Recurso",                      // line2 sai em cinza, com cursor piscando
+           sub: "Uma frase que diz o que o espectador vai ver.",
+           tags: ["MCP", "Chrome", "Playwright"], url: "site.com/produto" },
+  chapters: [                                                           // [numero, título, subtítulo]
+    ["01", "O anúncio", "Onde e quando saiu"],
+    ["02", "O que é", "As peças, em uma frase"],
+    ["03", "Instalando", "Passo a passo"],
+    ["04", "Conectando", "Configuração final"],
+    ["05", "Demo", "Um prompt, uma resposta"],
+    ["06", "Detalhes", "O que muda no dia a dia"],
+    ["07", "Vale a pena?", "Resumo e próximos passos"]
+  ],
+  lowerThirds: [                                                        // id, linha pequena, título, sub
+    { id: "lt-docs", small: "Product | Ferramenta", strong: "Documentação oficial", sub: "site.com/produto" },
+    { id: "lt-x",    small: "@conta - 1 jan",       strong: "100K views no anúncio", sub: "1K curtidas - 100 reposts" }
+  ],
+  callouts: [ ["[1]", "item um"], ["[2]", "item dois"], ["✓", "deu certo"], ["!", "atenção"], ["→", "próximo passo"] ],
+  features: { title: "O que ela faz", sub: "Oito ideias em uma tela.", items: [            // exatamente 8 (grade 4x2)
+    ["Título 1", "Descrição curta, até duas linhas."], ["Título 2", "Descrição curta."],
+    ["Título 3", "Descrição curta."], ["Título 4", "Descrição curta."],
+    ["Título 5", "Descrição curta."], ["Título 6", "Descrição curta."],
+    ["Título 7", "Descrição curta."], ["Título 8", "Descrição curta."] ] },
+  commands: { title: "Instalação", sub: "Escolha um caminho.", rows: [                   // <u>..</u> = trecho em azul
+    ["curl", "<u>curl -fsSL</u> https://site.com/install | bash"],
+    ["pwsh", "<u>irm</u> https://site.com/install.ps1 | <u>iex</u>"],
+    ["npm",  "<u>npm install -g</u> pacote"],
+    ["bun",  "<u>bun add -g</u> pacote"] ] },
+  flow: { title: "Fluxo em 3 passos", sub: "O agente trabalha, para, você resolve.",
+    boxes: [
+      { head: "terminal", body: '<span class="mu">&gt; peça algo</span><br><span class="ok">✓</span> <span class="mu">ferramenta_1</span><br><span class="ok">✓</span> <span class="mu">ferramenta_2</span><br><span class="mu">aguardando você...</span>' },
+      { head: "janela", card: ["Entrar", "Uma etapa que só a pessoa faz.", "______", true] },
+      { head: "você",   card: ["Sua vez", "Resolva e clique:", "Continue", false] } ],
+    labels: ["o agente trabalha", "trava num passo humano", "você resolve e clica"] },
+  stats: { img: "../captures/print.png", kpis: [["100K", "visualizações"], ["1K", "curtidas"], ["100", "reposts"]],
+           src: "x.com/conta - 1 jan 2027 - números na hora da captura" },
+  outro: { line1: "Gostou?", line2: "Se inscreve.", url: "site.com/produto" },
+  thumb: { badge: "NOVO", line1: "Ferramenta", line2: "+ Recurso", hook: 'Agente no <b>SEU</b><br>navegador real',
+           foot: "MCP + extensão", img: "../captures/docs-viewport.png" }
+};
+
+/* ===================== renderização (não editar) ===================== */
+const LOGO = (w, h) => `<svg class="logo" width="${w}" height="${h}" viewBox="0 0 240 300"><path class="i" d="M180 240H60V120H180V240Z" fill="#8f8f8f"/><path class="f" fill-rule="evenodd" fill="#f2f2f2" d="M180 60H60V240H180V60ZM240 300H0V0H240V300Z"/></svg>`;
+const wrap = (id, inner, cls = "el opaque", extra = "") => `<div class="wrap on ${extra}" data-id="${id}"><section class="${cls}" id="${id}">${inner}</section></div>`;
+const V = VIDEO, out = [];
+document.getElementById('boardlabel').innerHTML = `<b>${V.name}</b> - Motion Board - 1920x1080 @ 30fps`;
+
+out.push(wrap('title', `<div class="grid"></div>${LOGO(64, 80)}
+  <div class="crumb"><b>${V.title.crumb[0]}</b><i>|</i>${V.title.crumb[1]}</div><div class="corner">${V.title.corner}</div>
+  <h1>${V.title.line1}<br><span>${V.title.line2}</span><span class="cursor"></span></h1><p>${V.title.sub}</p>
+  <div class="tags">${V.title.tags.map((t, i) => `<span class="tag"><em>[${i + 1}]</em> ${t}</span>`).join('')}</div>
+  <div class="url">${V.title.url}</div>`));
+
+const nav = n => V.chapters.map(c => `<span class="${c[0] === n ? 'on' : ''}">[${c[0]}]</span>`).join('');
+V.chapters.forEach((c, i) => out.push(wrap(`chapter-${c[0]}`, `<div class="grid"></div><div class="nav">${nav(c[0])}</div>${LOGO(48, 60)}
+  <div class="num"><s>[</s>${c[0]}<s>]</s></div><h2>${c[1]}</h2><p>${c[2]}</p>
+  <div class="bar"><i style="width:${Math.round((i + 1) / V.chapters.length * 100)}%"></i></div>`, "el opaque chap")));
+
+V.lowerThirds.forEach(l => out.push(wrap(l.id, `<div class="lt"><small>${l.small}</small><strong>${l.strong}</strong><div class="sub">${l.sub}</div></div>`, "el")));
+
+out.push(wrap('callouts', V.callouts.map((c, i) => `<div class="c" style="left:140px;top:${140 + i * 110}px"><b>${c[0]}</b><span>${c[1]}</span></div>`).join(''), "el"));
+
+out.push(wrap('features', `<div class="grid"></div><div class="head"><h2>${V.features.title}</h2><p>${V.features.sub}</p></div>
+  <div class="g">${V.features.items.map((f, i) => `<div><h3><i>[${i + 1}]</i>${f[0]}</h3><p>${f[1]}</p></div>`).join('')}</div>`));
+
+out.push(wrap('commands', `<div class="grid"></div><div class="head"><h2>${V.commands.title}</h2><p>${V.commands.sub}</p></div>
+  <div class="rows">${V.commands.rows.map(r => `<div class="r"><em>${r[0]}</em><code>${r[1]}</code><span class="btn">Copy</span></div>`).join('')}</div>`));
+
+const X = [140, 730, 1320];
+out.push(wrap('flow', `<div class="grid"></div><div class="head"><h2>${V.flow.title}</h2><p>${V.flow.sub}</p></div>
+  ${V.flow.boxes.map((b, i) => `<div class="hbox" style="left:${X[i]}px"><div class="t"><i></i><i></i><i></i>&nbsp;${b.head}</div>${
+    b.card ? `<div class="card"><h4>${b.card[0]}</h4><p>${b.card[1]}</p><span class="btn${b.card[3] ? ' ghost' : ''}">${b.card[2]}</span></div>` : `<div class="b">${b.body}</div>`}</div>`).join('')}
+  <div class="harrow" style="left:612px"></div><div class="harrow back" style="left:1202px"></div>
+  ${V.flow.labels.map((l, i) => `<div class="hlabel" style="left:${X[i]}px"><b>${i + 1}.</b> ${l}</div>`).join('')}`));
+
+out.push(wrap('stats', `<div class="grid"></div><div class="shot"><img src="${V.stats.img}" alt=""></div>
+  <div class="side">${V.stats.kpis.map(k => `<div class="k"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+  <div class="src">${V.stats.src}</div>`));
+
+out.push(wrap('outro', `<div class="grid"></div>${LOGO(64, 80)}<h2>${V.outro.line1}<br><span>${V.outro.line2}</span></h2>
+  <div class="cta"><span class="sub"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Inscrever-se</span>
+  <span class="like"><svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>Like</span></div>
+  <div class="url">${V.outro.url}</div>`));
+
+out.push(wrap('thumb', `<div class="grid" style="background-size:80px 80px"></div><img class="shot" src="${V.thumb.img}" alt="">${LOGO(44, 55)}
+  <div class="new">${V.thumb.badge}</div><h1>${V.thumb.line1}<br>${V.thumb.line2}</h1><h2>${V.thumb.hook}</h2><div class="plus">${V.thumb.foot}</div>`,
+  "el thumb", "thumbwrap"));
+
+document.getElementById('root').innerHTML = out.join('\n');
+</script>
+</body>
+</html>
