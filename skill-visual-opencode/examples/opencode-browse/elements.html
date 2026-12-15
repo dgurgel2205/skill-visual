@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenCode Browse - Motion Board</title>
+<style>
+/* ============ Fontes oficiais do opencode.ai (OpenTUI Mono) ============ */
+@font-face{font-family:"OpenTUI Mono";font-weight:400;src:url("../fonts/opentui-mono-regular-rest-BzGc-QPt.woff2") format("woff2")}
+@font-face{font-family:"OpenTUI Mono";font-weight:400;src:url("../fonts/opentui-mono-regular-latin-BQZPBadR.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"OpenTUI Mono";font-weight:700;src:url("../fonts/opentui-mono-bold-rest-yWYPJJC4.woff2") format("woff2")}
+@font-face{font-family:"OpenTUI Mono";font-weight:700;src:url("../fonts/opentui-mono-bold-latin-uGq7gFIG.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-weight:100 900;src:url("../fonts/inter-latin-BsVPJDxa.woff2") format("woff2")}
+
+/* ============ Tokens (extraidos do opencode.ai, modo escuro) ============ */
+:root{
+  --bg:#0c0c0c; --panel:#141414; --panel-2:#1a1a1a;
+  --ink:#f2f2f2; --muted:#8f8f8f; --dim:#6e6e73;
+  --rule:#2e2e2e; --grid:#1a1a1a;
+  --blue:#5c9cf5;   /* "Build" / links no TUI */
+  --green:#30d158;  /* check de sucesso */
+  --red:#ff3b30;    /* diff / erro */
+  --mono:"OpenTUI Mono",ui-monospace,Consolas,monospace;
+  --sans:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#222;color:var(--ink);font-family:var(--mono);padding:24px}
+body:not(.render){background-image:linear-gradient(45deg,#2a2a2a 25%,transparent 25%,transparent 75%,#2a2a2a 75%),linear-gradient(45deg,#2a2a2a 25%,#202020 25%,#202020 75%,#2a2a2a 75%);background-size:32px 32px;background-position:0 0,16px 16px}
+body.render{background:transparent;padding:0}
+h2.label{font:400 14px var(--mono);color:#aaa;margin:36px 0 10px}
+h2.label b{color:#fff}
+.el{position:relative;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0}
+.el.thumb{width:1280px;height:720px}
+.opaque{background:var(--bg)}
+body:not(.render) .wrap{width:960px;height:540px;margin-bottom:8px;position:relative}
+body:not(.render) .wrap.thumbwrap{width:640px;height:360px}
+body:not(.render) .wrap .el{transform:scale(.5)}
+body:not(.render) .wrap.thumbwrap .el{transform:scale(.5)}
+body.render .wrap{display:none}
+body.render .wrap.on{display:block}
+
+/* grade de fundo, igual ao hero "Browse" do site (linhas finas) */
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:120px 120px;background-position:60px 60px}
+.logo{display:inline-block;vertical-align:middle}
+.logo path.f{fill:var(--ink)} .logo path.i{fill:var(--muted)}
+.crumb{font-size:26px;color:var(--muted);letter-spacing:.02em}
+.crumb b{color:var(--ink);font-weight:400}
+.crumb i{font-style:normal;color:#f5a623;padding:0 10px}
+.cursor{display:inline-block;width:.55em;height:.95em;background:var(--ink);vertical-align:-.1em;margin-left:.12em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{display:inline-block;background:var(--ink);color:var(--bg);font-size:22px;padding:14px 26px;border-radius:0}
+.btn.ghost{background:var(--panel-2);color:var(--ink)}
+.tag{display:inline-block;border:1px solid var(--rule);color:var(--ink);padding:8px 16px;font-size:24px;background:var(--panel)}
+.tag em{font-style:normal;color:var(--muted)}
+
+/* ---------- 01 TITLE ---------- */
+#title .logo{position:absolute;left:120px;top:96px}
+#title .crumb{position:absolute;left:210px;top:98px}
+#title h1{position:absolute;left:120px;top:230px;font-weight:400;font-size:176px;line-height:1;letter-spacing:-.04em}
+#title h1 span{color:var(--muted)}
+#title p{position:absolute;left:126px;top:640px;font-size:40px;color:var(--muted);width:1300px;line-height:1.35}
+#title .tags{position:absolute;left:120px;top:840px;display:flex;gap:16px}
+#title .url{position:absolute;right:120px;bottom:90px;font-size:26px;color:var(--muted)}
+#title .corner{position:absolute;right:120px;top:96px;font-size:26px;color:var(--muted)}
+
+/* ---------- CHAPTERS ---------- */
+.chap .num{position:absolute;left:120px;top:300px;font-size:260px;line-height:1;letter-spacing:-.06em;color:var(--ink)}
+.chap .num s{text-decoration:none;color:var(--dim)}
+.chap h2{position:absolute;left:126px;top:620px;font-weight:400;font-size:84px;letter-spacing:-.03em;width:1500px;line-height:1.1}
+.chap p{position:absolute;left:130px;top:830px;font-size:32px;color:var(--muted)}
+.chap .nav{position:absolute;left:120px;top:96px;font-size:26px;color:var(--dim);display:flex;gap:34px}
+.chap .nav span.on{color:var(--ink)}
+.chap .bar{position:absolute;left:120px;right:120px;bottom:90px;height:2px;background:var(--rule)}
+.chap .bar i{position:absolute;left:0;top:0;height:2px;background:var(--ink)}
+.chap .logo{position:absolute;right:120px;top:90px}
+
+/* ---------- LOWER THIRD ---------- */
+.lt{position:absolute;left:96px;bottom:96px;background:var(--bg);border:1px solid var(--rule);border-left:6px solid var(--ink);padding:22px 36px 24px 30px;min-width:640px}
+.lt small{display:block;font-size:22px;color:var(--muted);margin-bottom:8px}
+.lt strong{display:block;font-weight:400;font-size:44px;letter-spacing:-.02em}
+.lt .sub{font-size:24px;color:var(--muted);margin-top:8px}
+
+/* ---------- CALLOUTS ---------- */
+#callouts .c{position:absolute;display:flex;align-items:center;gap:0;font-size:34px}
+#callouts .c span{background:var(--bg);border:1px solid var(--rule);padding:14px 24px}
+#callouts .c b{font-weight:400;background:var(--ink);color:var(--bg);padding:14px 20px}
+#callouts .arrow{position:absolute;height:2px;background:var(--ink)}
+
+/* ---------- FEATURES ---------- */
+#features .head{position:absolute;left:120px;top:96px}
+#features .head h2{font-weight:400;font-size:84px;letter-spacing:-.03em}
+#features .head p{font-size:30px;color:var(--muted);margin-top:14px}
+#features .g{position:absolute;left:120px;right:120px;top:360px;display:grid;grid-template-columns:repeat(4,1fr);gap:70px 48px}
+#features .g div{border-top:1px solid var(--rule);padding-top:22px}
+#features .g h3{font-weight:400;font-size:32px;margin-bottom:14px}
+#features .g h3 i{font-style:normal;color:var(--dim);margin-right:12px}
+#features .g p{font-size:24px;line-height:1.45;color:var(--muted)}
+
+/* ---------- INSTALL ---------- */
+#install .head{position:absolute;left:120px;top:96px}
+#install .head h2{font-weight:400;font-size:84px;letter-spacing:-.03em}
+#install .head p{font-size:30px;color:var(--muted);margin-top:14px;width:1300px;line-height:1.4}
+#install .rows{position:absolute;left:120px;right:120px;top:430px;display:flex;flex-direction:column;gap:0}
+#install .r{display:flex;align-items:center;gap:36px;border-top:1px solid var(--rule);padding:34px 0;font-size:34px}
+#install .r:last-child{border-bottom:1px solid var(--rule)}
+#install .r em{font-style:normal;color:var(--muted);width:150px}
+#install .r code{flex:1;font-family:var(--mono);color:var(--ink)}
+#install .r code u{text-decoration:none;color:var(--blue)}
+#install .r .btn{font-size:22px;padding:10px 20px;background:var(--panel-2);color:var(--ink)}
+
+/* ---------- HANDOFF ---------- */
+#handoff .head{position:absolute;left:120px;top:96px}
+#handoff .head h2{font-weight:400;font-size:84px;letter-spacing:-.03em}
+#handoff .head p{font-size:30px;color:var(--muted);margin-top:14px}
+.hbox{position:absolute;top:340px;width:460px;height:520px;background:var(--panel);border:1px solid var(--rule)}
+.hbox .t{border-bottom:1px solid var(--rule);padding:16px 22px;font-size:22px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.hbox .t i{width:10px;height:10px;border-radius:50%;background:var(--rule)}
+.hbox .b{padding:26px;font-size:24px;line-height:1.7}
+.hbox .b .ok{color:var(--green)} .hbox .b .bl{color:var(--blue)} .hbox .b .mu{color:var(--muted)}
+.harrow{position:absolute;top:600px;width:110px;height:2px;background:var(--ink)}
+.harrow:after{content:"";position:absolute;right:-2px;top:-9px;border-left:18px solid var(--ink);border-top:10px solid transparent;border-bottom:10px solid transparent}
+.harrow.back{background:var(--blue)} .harrow.back:after{border-left-color:var(--blue)}
+.hbox .card{margin:26px;border:1px solid var(--rule);background:var(--bg);padding:26px}
+.hbox .card h4{font-weight:400;font-size:28px;margin-bottom:10px}
+.hbox .card p{font-size:21px;color:var(--muted);line-height:1.5;margin-bottom:22px}
+.hbox .card .btn{font-size:22px}
+.hlabel{position:absolute;top:884px;font-size:26px;color:var(--muted);width:460px}
+.hlabel b{color:var(--ink);font-weight:400}
+
+/* ---------- X CARD ---------- */
+#xcard .shot{position:absolute;left:120px;top:120px;width:1000px;border:1px solid var(--rule)}
+#xcard .shot img{display:block;width:100%}
+#xcard .side{position:absolute;left:1300px;top:120px;width:500px}
+#xcard .side .k{border-top:1px solid var(--rule);padding:26px 0}
+#xcard .side .k b{display:block;font-weight:400;font-size:84px;letter-spacing:-.04em}
+#xcard .side .k span{font-size:24px;color:var(--muted)}
+#xcard .src{position:absolute;left:120px;bottom:64px;font-size:24px;color:var(--muted)}
+
+/* ---------- OUTRO ---------- */
+#outro .logo{position:absolute;left:120px;top:96px}
+#outro h2{position:absolute;left:120px;top:250px;font-weight:400;font-size:168px;letter-spacing:-.05em;line-height:1.02}
+#outro h2 span{color:var(--muted)}
+#outro .cta{position:absolute;left:120px;top:700px;display:flex;gap:28px;align-items:stretch}
+#outro .sub{display:flex;align-items:center;gap:20px;background:#ff0000;color:#fff;font-family:var(--mono);font-size:40px;padding:26px 52px;border-radius:0}
+#outro .sub svg{width:44px;height:44px;fill:#fff}
+#outro .like{display:flex;align-items:center;gap:20px;background:var(--panel-2);border:1px solid var(--rule);color:var(--ink);font-size:40px;padding:26px 44px}
+#outro .like svg{width:48px;height:48px;fill:var(--ink)}
+#outro .url{position:absolute;left:120px;bottom:90px;font-size:30px;color:var(--muted)}
+
+/* ---------- THUMB ---------- */
+#thumb{background:var(--bg)}
+#thumb .shot{position:absolute;right:-140px;top:330px;width:700px;border:1px solid var(--rule);opacity:.85}
+#thumb .logo{position:absolute;left:64px;top:56px}
+#thumb h1{position:absolute;left:60px;top:150px;font-weight:700;font-size:148px;letter-spacing:-.05em;line-height:.95}
+#thumb h2{position:absolute;left:64px;top:458px;font-weight:400;font-size:56px;line-height:1.2;letter-spacing:-.02em;width:620px}
+#thumb h2 b{font-weight:700;background:var(--ink);color:var(--bg);padding:0 10px}
+#thumb .new{position:absolute;right:64px;top:56px;background:var(--blue);color:#06101f;font-weight:700;font-size:34px;padding:12px 24px}
+#thumb .plus{position:absolute;left:64px;bottom:44px;font-size:34px;color:var(--muted)}
+
+/* ---------- ZOOM DEMO (animado, so para aprovar o movimento) ---------- */
+.zoomstage{width:1920px;height:1080px;background:var(--bg);position:relative;overflow:hidden}
+.zoomcam{position:absolute;inset:0;transform-origin:0 0;animation:zoomcam 9s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes zoomcam{0%,12%{transform:translate(0,0) scale(1)}30%,70%{transform:translate(-300px,-80px) scale(1.4)}88%,100%{transform:translate(0,0) scale(1)}}
+.term{position:absolute;left:230px;top:160px;width:1460px;height:760px;background:#0a0a0a;border:1px solid var(--rule);box-shadow:0 40px 120px #000}
+.term .tb{height:46px;border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 18px;gap:12px;font-size:20px;color:var(--muted);background:#111}
+.term .tb i{width:12px;height:12px;border-radius:50%;background:var(--rule)}
+.term .tx{padding:34px 38px;font-size:30px;line-height:1.7}
+.term .tx .p{color:var(--blue)} .term .tx .g{color:var(--green)} .term .tx .m{color:var(--muted)}
+.typed{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;width:0;animation:type 9s steps(48) infinite}
+@keyframes type{0%,20%{width:0}50%,100%{width:49ch}}
+.zoomhud{position:absolute;right:60px;top:50px;font-size:24px;color:var(--muted);z-index:3}
+</style>
+</head>
+<body>
+<h2 class="label"><b>OpenCode + Browse</b> - Motion Board (identidade extraida de opencode.ai) - 1920x1080 @ 30fps</h2>
+
+<div class="wrap on" data-id="title"><section class="el opaque" id="title">
+  <div class="grid"></div>
+  <svg class="logo" width="64" height="80" viewBox="0 0 240 300"><path class="i" d="M180 240H60V120H180V240Z"/><path class="f" fill-rule="evenodd" d="M180 60H60V240H180V60ZM240 300H0V0H240V300Z"/></svg>
+  <div class="crumb"><b>Product</b><i>|</i>Browse</div>
+  <div class="corner">novidade - 06 nov 2026</div>
+  <h1>OpenCode<br><span>+ Browse</span><span class="cursor"></span></h1>
+  <p>Seu agente controlando o seu navegador de verdade: abas, logins e extensões.</p>
+  <div class="tags"><span class="tag"><em>[1]</em> MCP</span><span class="tag"><em>[2]</em> Chrome</span><span class="tag"><em>[3]</em> Playwright</span></div>
+  <div class="url">opencode.ai/product/browse</div>
+</section></div>
+
+<div id="chapters"></div>
+
+<h2 class="label"><b>Lower thirds</b> - fundo transparente (PNG com alpha), entram por baixo com 12px de slide + fade (250ms)</h2>
+<div class="wrap on" data-id="lt-docs"><section class="el" id="lt-docs"><div class="lt"><small>Product | Browse</small><strong>Documentação oficial</strong><div class="sub">opencode.ai/product/browse</div></div></section></div>
+<div class="wrap on" data-id="lt-x"><section class="el" id="lt-x"><div class="lt"><small>@opencode - 6 nov</small><strong>335K views no anúncio</strong><div class="sub">5,4K curtidas - 473 reposts</div></div></section></div>
+<div class="wrap on" data-id="lt-ext"><section class="el" id="lt-ext"><div class="lt"><small>Chrome Web Store</small><strong>Extensão "browse" 0.0.16</strong><div class="sub">Chrome, Edge, Brave, Arc, Vivaldi, Opera...</div></div></section></div>
+
+<h2 class="label"><b>Callouts</b> - tags sobre o vídeo, estilo "[n] item" do menu do site</h2>
+<div class="wrap on" data-id="callouts"><section class="el" id="callouts">
+  <div class="c" style="left:140px;top:140px"><b>[1]</b><span>servidor MCP</span></div>
+  <div class="c" style="left:140px;top:240px"><b>[2]</b><span>extensão do Chrome</span></div>
+  <div class="c" style="left:140px;top:340px"><b>[3]</b><span>Playwright por baixo</span></div>
+  <div class="c" style="left:140px;top:480px"><b>✓</b><span>browse_session_new</span></div>
+  <div class="c" style="left:140px;top:580px"><b>✓</b><span>browse_execute</span></div>
+  <div class="c" style="left:140px;top:720px"><b>!</b><span>handoff: sua vez</span></div>
+  <div class="c" style="left:140px;top:820px"><b>→</b><span>allowlist de sites</span></div>
+</section></div>
+
+<div class="wrap on" data-id="features"><section class="el opaque" id="features">
+  <div class="grid"></div>
+  <div class="head"><h2>O que o Browse faz</h2><p>Oito ideias na página oficial, em uma tela.</p></div>
+  <div class="g">
+    <div><h3><i>[1]</i>Seu navegador</h3><p>Chrome, Edge, Brave, Arc, Helium, Vivaldi e Opera.</p></div>
+    <div><h3><i>[2]</i>Fora do caminho</h3><p>As abas do agente abrem em segundo plano, em grupos recolhidos.</p></div>
+    <div><h3><i>[3]</i>Handoffs</h3><p>Faça você o login ou o 2FA e clique em Continue.</p></div>
+    <div><h3><i>[4]</i>Empreste uma aba</h3><p>Clique no botão da barra e entregue ao agente uma aba que você já tem aberta.</p></div>
+    <div><h3><i>[5]</i>Gravar e capturar</h3><p>Screenshots, gravação de tela e tráfego de rede em HAR.</p></div>
+    <div><h3><i>[6]</i>Qualquer cliente MCP</h3><p>OpenCode, Claude Code, Cursor, Codex, Zed e muitos outros.</p></div>
+    <div><h3><i>[7]</i>Todos os logins</h3><p>O agente usa os sites em que você já está logado. Sem chaves, sem setup.</p></div>
+    <div><h3><i>[8]</i>Allowlists</h3><p>Limite as abas de uma sessão aos sites que você listar.</p></div>
+  </div>
+</section></div>
+
+<div class="wrap on" data-id="install"><section class="el opaque" id="install">
+  <div class="grid"></div>
+  <div class="head"><h2>Instalação</h2><p>Instale a extensão primeiro: ela guia o resto. Se quiser a CLI direto, qualquer um destes serve.</p></div>
+  <div class="rows">
+    <div class="r"><em>curl</em><code><u>curl -fsSL</u> https://opencode.ai/browse/install | bash</code><span class="btn">Copy</span></div>
+    <div class="r"><em>pwsh</em><code><u>irm</u> https://opencode.ai/browse/install.ps1 | <u>iex</u></code><span class="btn">Copy</span></div>
+    <div class="r"><em>npm</em><code><u>npm install -g</u> @opencode/browse &amp;&amp; browse install</code><span class="btn">Copy</span></div>
+    <div class="r"><em>bun</em><code><u>bun add -g</u> @opencode/browse &amp;&amp; browse install</code><span class="btn">Copy</span></div>
+  </div>
+</section></div>
+
+<div class="wrap on" data-id="handoff"><section class="el opaque" id="handoff">
+  <div class="grid"></div>
+  <div class="head"><h2>Handoff: a vez é sua</h2><p>Login, 2FA ou pagamento? O agente devolve a aba e continua depois.</p></div>
+  <div class="hbox" style="left:140px"><div class="t"><i></i><i></i><i></i>&nbsp;OpenCode</div><div class="b"><span class="mu">&gt; entre na minha conta</span><br><span class="ok">✓</span> <span class="mu">browse_session_new</span><br><span class="ok">✓</span> <span class="mu">browse_execute</span><br><span class="bl">handoff(</span>"faça o login"<span class="bl">)</span><br><span class="mu">aguardando você...</span></div></div>
+  <div class="harrow" style="left:612px;width:106px"></div>
+  <div class="hbox" style="left:730px"><div class="t"><i></i><i></i><i></i>&nbsp;aba do agente</div><div class="card"><h4>Entrar</h4><p>Código de verificação (2FA) enviado ao seu celular.</p><span class="btn ghost">______</span></div></div>
+  <div class="harrow back" style="left:1202px;width:106px"></div>
+  <div class="hbox" style="left:1320px"><div class="t"><i></i><i></i><i></i>&nbsp;você</div><div class="card"><h4>Sua vez</h4><p>Faça o login ou o 2FA no navegador. Quando terminar:</p><span class="btn">Continue</span></div></div>
+  <div class="hlabel" style="left:140px"><b>1.</b> o agente trabalha</div>
+  <div class="hlabel" style="left:730px"><b>2.</b> trava num passo humano</div>
+  <div class="hlabel" style="left:1320px"><b>3.</b> você resolve e clica</div>
+</section></div>
+
+<div class="wrap on" data-id="xcard"><section class="el opaque" id="xcard">
+  <div class="grid"></div>
+  <div class="shot"><img src="../captures/x-tweet-opencode.png" alt=""></div>
+  <div class="side">
+    <div class="k"><b>335K</b><span>visualizações</span></div>
+    <div class="k"><b>5,4K</b><span>curtidas</span></div>
+    <div class="k"><b>473</b><span>reposts</span></div>
+  </div>
+  <div class="src">x.com/opencode - 6 nov 2026 - números na hora da captura</div>
+</section></div>
+
+<div class="wrap on" data-id="outro"><section class="el opaque" id="outro">
+  <div class="grid"></div>
+  <svg class="logo" width="64" height="80" viewBox="0 0 240 300"><path class="i" d="M180 240H60V120H180V240Z"/><path class="f" fill-rule="evenodd" d="M180 60H60V240H180V60ZM240 300H0V0H240V300Z"/></svg>
+  <h2>Gostou?<br><span>Se inscreve.</span></h2>
+  <div class="cta">
+    <span class="sub"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Inscrever-se</span>
+    <span class="like"><svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>Like</span>
+  </div>
+  <div class="url">opencode.ai/product/browse</div>
+</section></div>
+
+<h2 class="label"><b>Thumbnail</b> - 1280x720</h2>
+<div class="wrap thumbwrap on" data-id="thumb"><section class="el thumb" id="thumb">
+  <div class="grid" style="background-size:80px 80px"></div>
+  <img class="shot" src="../captures/docs-dark-viewport.png" alt="">
+  <svg class="logo" width="44" height="55" viewBox="0 0 240 300"><path class="i" d="M180 240H60V120H180V240Z"/><path class="f" fill-rule="evenodd" d="M180 60H60V240H180V60ZM240 300H0V0H240V300Z"/></svg>
+  <div class="new">NOVO</div>
+  <h1>OpenCode<br>+ Browse</h1>
+  <h2>Agente no <b>SEU</b><br>navegador real</h2>
+  <div class="plus">MCP + extensão do Chrome</div>
+</section></div>
+
+<h2 class="label"><b>Zoom suave no terminal</b> (animação ao vivo) - scale 1 → 1.4 em 1,6s (janela de 1371px cobre a linha inteira do comando), centrado na linha digitada, ease-in-out cubic-bezier(.65,0,.35,1), segura enquanto digita, volta em 1,6s</h2>
+<div class="wrap on noshot" data-id="zoom"><section class="el zoomstage">
+  <div class="zoomhud">zoom 1.0x → 1.4x → 1.0x</div>
+  <div class="zoomcam">
+    <div class="term"><div class="tb"><i></i><i></i><i></i>&nbsp;PowerShell</div>
+      <div class="tx"><span class="m">PS C:\Users\Daniel&gt;</span> <span class="typed">irm https://opencode.ai/browse/install.ps1 | iex</span><span class="cursor"></span><br>
+      <span class="m">Installing browse version: 0.0.16 (stable)</span><br><span class="g">✓</span> browse 0.0.16 installed</div></div>
+  </div>
+</section></div>
+
+<script>
+const chapters=[
+ ["01","O anúncio","Novembro de 2026, no X"],
+ ["02","O que é o Browse","MCP server + extensão do Chrome"],
+ ["03","Instalando","Extensão da Chrome Web Store e CLI"],
+ ["04","Conectando ao OpenCode","browse como servidor MCP"],
+ ["05","Demo: agente no YouTube","Um prompt, um canal, uma resposta"],
+ ["06","Handoff e allowlist","Você no controle"],
+ ["07","Vale a pena?","Resumo e próximos passos"]
+];
+const nav=n=>chapters.map(c=>`<span class="${c[0]===n?'on':''}">[${c[0]}]</span>`).join('');
+document.getElementById('chapters').innerHTML=chapters.map((c,i)=>`
+<div class="wrap on" data-id="chapter-${c[0]}"><section class="el opaque chap" id="chapter-${c[0]}">
+ <div class="grid"></div>
+ <div class="nav">${nav(c[0])}</div>
+ <svg class="logo" width="48" height="60" viewBox="0 0 240 300"><path class="i" d="M180 240H60V120H180V240Z" fill="#8f8f8f"/><path d="M180 60H60V240H180V60ZM240 300H0V0H240V300Z" fill="#f2f2f2" fill-rule="evenodd"/></svg>
+ <div class="num"><s>[</s>${c[0]}<s>]</s></div>
+ <h2>${c[1]}</h2><p>${c[2]}</p>
+ <div class="bar"><i style="width:${Math.round((i+1)/chapters.length*100)}%"></i></div>
+</section></div>`).join('');
+</script>
+</body>
+</html>
