@@ -1,0 +1,101 @@
+/* skill-visual-ubuntu — base.css (canvas 1920x1080) */
+@import url('https://fonts.googleapis.com/css2?family=Ubuntu+Mono:wght@400;700&family=Ubuntu:wght@300;400;500;700&display=swap');
+/* Offline alternative: @font-face pointing to ./fonts/Ubuntu-*.ttf */
+
+:root {
+  --orange: #E95420;      /* Ubuntu orange: accent, bullets, progress, borders-top */
+  --aubergine: #300A24;   /* terminal background */
+  --bg: #262626;          /* slide background */
+  --surface: #1D1D1D;     /* cards */
+  --surface-dark: #1B1B1B;
+  --surface-warm: #231915;/* highlighted card */
+  --border: #3D3D3D;
+  --border-soft: #333333;
+  --text: #FFFFFF;
+  --text-body: #D4D4D4;
+  --text-muted: #9E9E9E;
+  --text-warm-grey: #AEA79F; /* eyebrows, row labels */
+  --term-green: #8AE234;  /* prompt */
+  --peach: #FFB08E;       /* terminal ok / warm pill text */
+  --warm-border: #7A3B1E;
+  --warm-bg: #4A2615;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 1920px; height: 1080px; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: 'Ubuntu', 'Segoe UI', sans-serif;
+  position: relative; -webkit-font-smoothing: antialiased;
+}
+
+/* Faceted low-poly footer (see template.py BG_FACETS_SVG) */
+.bg-facets { position:absolute; left:0; bottom:0; width:1920px; height:360px; pointer-events:none; z-index:0; opacity:.9; }
+
+/* Header: logo left, topic tag right */
+.chrome-header { position:relative; z-index:5; height:76px; padding:0 96px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+.chrome-logo  { height:38px; width:auto; display:block; }
+.chrome-topic { font-size:16px; font-weight:500; color:var(--text-muted); letter-spacing:.14em; text-transform:uppercase; }
+
+.main-stage { position:relative; z-index:5; padding:58px 96px 56px; height:calc(1080px - 76px - 4px); display:flex; flex-direction:column; }
+
+/* Typography */
+.eyebrow { display:inline-flex; align-items:center; gap:12px; font-size:16px; font-weight:500; color:var(--text-warm-grey); letter-spacing:.14em; text-transform:uppercase; margin-bottom:22px; }
+.eyebrow::before { content:""; width:9px; height:9px; background:var(--orange); display:inline-block; } /* square bullet */
+h1.display { font-size:76px; font-weight:300; line-height:1.1; letter-spacing:-.015em; }
+h2.title   { font-size:56px; font-weight:300; line-height:1.15; letter-spacing:-.01em; }
+.accent    { color:var(--orange); }
+.subtitle  { font-size:26px; font-weight:300; line-height:1.45; color:var(--text-body); margin-top:20px; }
+.mono      { font-family:'Ubuntu Mono', Consolas, monospace; }
+
+/* Pills (only rounded element besides terminal window/dots) */
+.pill { display:inline-flex; align-items:center; padding:6px 16px; border-radius:999px; font-size:15px; font-weight:500; letter-spacing:.04em; }
+.pill-orange { background:var(--orange); color:#fff; }
+.pill-warm   { background:var(--warm-bg); color:var(--peach); border:1px solid var(--warm-border); }
+.pill-dark   { background:var(--surface-dark); color:var(--text-body); border:1px solid var(--border); }
+.pill-green  { background:#1F3519; color:var(--term-green); border:1px solid #487837; }
+
+.cta-link { display:inline-flex; align-items:center; gap:12px; font-size:24px; margin-top:34px; }
+.cta-link .arrow { color:var(--orange); font-weight:700; }
+
+/* Progress bar at the very bottom */
+.progress-track { position:absolute; left:0; bottom:0; width:1920px; height:4px; background:var(--border-soft); z-index:20; }
+.progress-fill  { height:100%; background:var(--orange); }
+
+/* Cards: SHARP corners, 2px orange top border */
+.card-sharp { background:var(--surface); border-top:2px solid var(--orange); border-right:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft); border-left:1px solid var(--border-soft); padding:32px; }
+.muted-box     { background:var(--surface); border:1px solid var(--border); border-top:2px solid #666; }
+.highlight-box { background:var(--surface-warm); border:1px solid var(--warm-border); border-top:3px solid var(--orange); }
+.featured      { background:#241914; border:1px solid var(--orange); border-top:4px solid var(--orange); box-shadow:0 18px 40px rgba(233,84,32,.16); }
+
+/* Stats */
+.stat-val { font-size:56px; font-weight:700; }
+.stat-lbl { font-size:14px; letter-spacing:.12em; color:var(--text-muted); }
+
+/* Table */
+.u-table { width:100%; border-collapse:collapse; }
+.u-table th { text-align:left; font-size:14px; font-weight:500; letter-spacing:.12em; color:var(--text-muted); padding:20px 22px; border-bottom:2px solid var(--border); }
+.u-table td { font-size:20px; font-weight:300; color:var(--text-body); padding:24px 22px; border-bottom:1px solid #363636; }
+.u-table th.rec-col { background:#3D2214; color:#fff; border-top:3px solid var(--orange); border-bottom:2px solid var(--orange); }
+.u-table td.rec-col { background:#321C11; border-bottom:1px solid #59321E; }
+
+/* Ubuntu terminal window */
+.ubuntu-term { border-radius:6px; overflow:hidden; border:1px solid #4A4A4A; box-shadow:0 24px 60px rgba(0,0,0,.55); display:flex; flex-direction:column; }
+.term-bar  { height:44px; background:#333; padding:0 18px; display:flex; align-items:center; justify-content:space-between; font-size:15px; color:var(--text-body); }
+.term-dots { display:flex; gap:8px; }
+.dot { width:16px; height:16px; border-radius:50%; background:#555; }
+.dot.close { background:var(--orange); }
+.term-body { background:var(--aubergine); padding:32px 34px; font-family:'Ubuntu Mono',monospace; font-size:21px; line-height:1.6; flex:1; }
+.t-prompt { color:var(--term-green); font-weight:700; margin-right:10px; }
+.t-comment{ color:var(--text-warm-grey); }
+.t-muted  { color:#D3D7CF; }
+.t-ok     { color:var(--peach); }
+.cmd-strip { background:var(--aubergine); border:1px solid #5A284A; padding:20px 26px; font-size:22px; }
+
+/* VRAM / progress bars */
+.vram-bar-bg   { width:100%; height:6px; background:#2F2F2F; }
+.vram-bar-fill { height:100%; background:var(--orange); }
+
+/* Animation steps used for sequential reveal frames */
+.dim { opacity:.10; } .hidden-step { opacity:0; }
